@@ -23,3 +23,12 @@ Security → Open Anyway).
 
 On first launch Pawse registers itself to start at login. Turn that off in
 Settings, or under System Settings → General → Login Items.
+
+## Updating the cask
+
+`Casks/pawse.rb` is kept current by
+[`.github/workflows/bump.yml`](.github/workflows/bump.yml): a daily job reads the
+latest [Pawse release](https://github.com/ranjan-apu/pawse/releases/latest) and
+rewrites `version`/`sha256` from the published `.dmg.sha256` when they differ,
+using this repository's own `GITHUB_TOKEN`. No cross-repository token is needed.
+Run it on demand from the Actions tab ("Bump cask" → Run workflow).
