@@ -1,0 +1,42 @@
+name: Bump cask
+
+# Keeps Casks/pawse.rb in step with the latest Pawse release, using this
+# repository's own GITHUB_TOKEN. No PAT or cross-repository secret is needed,
+# which is why the pawse release workflow's TAP_TOKEN bump is optional.
+on:
+  schedule:
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Sync with the latest Pawse release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="$(gh api repos/ranjan-apu/pawse/releases/latest --jq .tag_name)"
+          [ -n "$tag" ] || { echo "could not read the latest release"; exit 1; }
+          ver="${tag#v}"
+          sha="$(curl -sfL --max-time 30 "https://github.com/ranjan-apu/pawse/releases/download/${tag}/Pawse-${ver}.dmg.sha256" | awk '{print $1}')"
+          [ -n "$sha" ] || { echo "could not read the checksum"; exit 1; }
+          cur="$(sed -n 's/^  version "\(.*\)"$/\1/p' Casks/pawse.rb)"
+          if [ "$cur" = "$ver" ]; then
+            echo "cask already at $ver"
+            exit 0
+          fi
+          echo "bumping cask $cur -> $ver ($sha)"
+          sed -i "s/^  version \".*\"/  version \"${ver}\"/; s/^  sha256 \"[a-f0-9]\{64\}\"/  sha256 \"${sha}\"/" Casks/pawse.rb
+          grep -q "^  version \"${ver}\"$" Casks/pawse.rb || { echo "version edit failed"; exit 1; }
+          grep -q "^  sha256 \"${sha}\"$" Casks/pawse.rb || { echo "checksum edit failed"; exit 1; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "pawse ${ver}"
+          git push
