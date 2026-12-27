@@ -1,6 +1,6 @@
 cask "pawse" do
-  version "0.2.0"
-  sha256 "1c11a98004ec6a660a2efc7c4eebc2df5b58606512a00c705b7389664b9b94b1"
+  version "0.3.0"
+  sha256 "4a46ba19c535643e059caaacca94804a2be0630f3bdef3e08a2f8a285129c599"
 
   url "https://github.com/ranjan-apu/pawse/releases/download/v#{version}/Pawse-#{version}.dmg"
   name "Pawse"
